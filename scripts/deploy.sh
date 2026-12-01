@@ -12,9 +12,9 @@ git reset --hard origin/main
 
 cd backend
 
-npm ci --omit=dev
+npm install
 
-sudo systemctl restart devops-taskflow.service
+sudo systemctl restart taskflow.service
 
 sleep 3
 
