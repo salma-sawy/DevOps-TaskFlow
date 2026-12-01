@@ -60,24 +60,6 @@ Each script has a different responsibility.
 
 `setup.sh` prepares a new Ubuntu server for running the application.
 
-Current script:
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-echo "[setup] Installing Node.js and PostgreSQL..."
-
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
-
-sudo apt install -y nodejs postgresql
-
-cd /opt/DevOps-TaskFlow/backend
-
-npm ci --omit=dev
-
-echo "[setup] Done. Copy backend/.env.example to backend/.env before starting."
-```
 
 ## What it does
 
@@ -112,14 +94,8 @@ The `-y` option automatically confirms the installation.
 ### 4. Installs production dependencies
 
 ```bash
-npm ci --omit=dev
+npm install
 ```
-
-`npm ci` performs a clean and reproducible dependency installation using `package-lock.json`.
-
-`--omit=dev` excludes development dependencies because this script is intended to prepare an environment for running the application.
-
-Importantly, `npm ci` only installs dependencies. It does not start the application. The application is managed by systemd.
 
 ---
 
@@ -138,33 +114,11 @@ git fetch
         ↓
 git reset --hard origin/main
         ↓
-npm ci
+npm install
         ↓
 restart systemd service
         ↓
 health check
-```
-
-Current script:
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-APP_DIR="/opt/devops-nodejs-app"
-
-cd "$APP_DIR"
-
-git fetch origin main
-git reset --hard origin/main
-
-cd backend && npm ci --omit=dev
-
-sudo systemctl restart devops-nodejs-app
-
-sleep 3
-
-./../scripts/healthcheck.sh
 ```
 
 ## Important commands
@@ -181,7 +135,7 @@ Makes the deployment server match the remote `main` branch.
 
 This is intentional for a deployment server where local manual code changes should not be preserved.
 
-### `npm ci --omit=dev`
+### `npm install`
 
 Installs the production dependencies after the new code is downloaded.
 
@@ -209,21 +163,6 @@ The health check verifies that the Node.js application is responding through its
 
 Current script:
 
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-URL="http://localhost:3000/health"
-TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
-
-if curl -sf "$URL" > /dev/null; then
-    echo "[$TIMESTAMP] OK - app is healthy" >> /var/log/devops-nodejs-app-health.log
-    exit 0
-else
-    echo "[$TIMESTAMP] FAIL - app did not respond" >> /var/log/devops-nodejs-app-health.log
-    exit 1
-fi
-```
 
 ## How it works
 
@@ -525,23 +464,7 @@ This follows the principle of giving the script only the permissions it actually
 
 ---
 
-## Problem 3 — Understanding `npm ci`
-
-It was important to distinguish dependency installation from application execution.
-
-```bash
-npm ci --omit=dev
-```
-
-only installs dependencies.
-
-It does not start the Node.js application.
-
-The application remains managed by systemd.
-
----
-
-## Problem 4 — Understanding deployment commands
+## Problem 3 — Understanding deployment commands
 
 The deployment process uses:
 
@@ -568,7 +491,7 @@ The following parts of Phase 2 were verified:
 * Bash scripts created under `scripts/`
 * Scripts use `set -euo pipefail`
 * Node.js and PostgreSQL setup script prepared
-* Production dependencies installed using `npm ci --omit=dev`
+* Production dependencies installed using `npm install`
 * Deployment script restarts the systemd service
 * Health check successfully targets `/health`
 * Health check records timestamped results
@@ -637,8 +560,5 @@ Monitor
 Backup
 ```
 
-The next phase is:
-
-**Phase 3 — Git & GitHub**
 
 
