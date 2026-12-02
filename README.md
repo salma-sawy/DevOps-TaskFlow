@@ -1,204 +1,158 @@
-# DevOps TaskFlow
+# DevOps-TaskFlow
 
-**DevOps TaskFlow** is a full-stack Task Manager application that I am building and evolving throughout my **DevOps learning journey**.
+## About the Project
 
-The same application is used across the roadmap to practice real-world DevOps concepts incrementally — starting with manual deployment on Linux and gradually evolving into a production-style system with automation, cloud infrastructure, CI/CD, containers, Kubernetes, monitoring, GitOps, and security.
+DevOps-TaskFlow is a simple Task Management Web Application that I built and use as a practical environment to learn and apply DevOps practices.
 
-> **This is a living project.**
-> Each roadmap phase adds a new technical layer to the same application and is documented with the implementation, commands, decisions, problems, and lessons learned.
+The idea is to start with a working application, understand how its components work together, and then gradually apply different DevOps tools and practices throughout the project.
 
----
+## Application Overview
 
-## 🎯 Project Goals
+DevOps-TaskFlow is a web-based Task Manager that allows users to create, view, and manage their tasks through a simple interface.
 
-This project is designed to help me:
+The application consists of three main components:
 
-* Apply DevOps concepts to a real application instead of studying them in isolation.
-* Understand how an application moves from development to production.
-* Practice Linux administration, automation, networking, containers, cloud, and infrastructure.
-* Build an end-to-end DevOps workflow step by step.
-* Keep practical documentation of the decisions and problems encountered along the way.
+### 1. Frontend
 
----
+**Technologies:**
+- HTML
+- CSS
+- JavaScript
 
-## 🏗️ Application
+### 2. Backend
+**Technologies:**
+- Node.js
+- Express.js
+- Runs on port `3000`
 
-DevOps TaskFlow is a simple Task Manager consisting of:
+### 3. Database
+**Technology:**
+- PostgreSQL
 
-| Layer    | Technology                      |
-| -------- | ------------------------------- |
-| Backend  | Node.js + Express               |
-| Database | PostgreSQL                      |
-| Frontend | HTML + CSS + Vanilla JavaScript |
-
-The application itself is intentionally simple. The main focus of the project is **how the application is deployed, operated, automated, monitored, secured, and evolved using DevOps practices**.
-
----
-
-## 🗺️ DevOps Journey
 
 ```text
-Application
-    ↓
-Linux
-    ↓
-Bash Scripting
-    ↓
-Git & GitHub
-    ↓
-Networking
-    ↓
-Docker
-    ↓
-AWS Cloud
-    ↓
-CI/CD
-    ↓
-Terraform
-    ↓
-Ansible
-    ↓
-Kubernetes
-    ↓
-Monitoring & Logging
-    ↓
-GitOps
-    ↓
-DevSecOps
+           User
+             |
+             v
+         Frontend
+      HTML / CSS / JS
+             |
+          HTTP
+             |
+             v
+      Backend (Node.js)
+         Port 3000
+             |
+             v
+       PostgreSQL
+         Database
 ```
 
-Each phase builds on the previous one rather than creating a separate project.
+### Health Check Endpoint
 
----
+The application also includes health check endpoints that help verify whether the application is running correctly.
 
-## 📌 Project Progress
+- `/health/live`: Checks whether the backend application is alive.
+- `/health/ready`: Checks whether the application is ready to handle requests, including checking its database connection.
 
-* [x] **Phase 0 — Manual Application Deployment**
-* [x] **Phase 1 — Linux Fundamentals & systemd**
-* [x] **Phase 2 — Bash Scripting**
-* [ ] **Phase 3 — Git & GitHub**
-* [ ] **Phase 4 — Networking**
-* [ ] **Phase 5 — Docker**
-* [ ] **Phase 6 — AWS Cloud**
-* [ ] **Phase 7 — CI/CD**
-* [ ] **Phase 8 — Terraform**
-* [ ] **Phase 9 — Ansible**
-* [ ] **Phase 10 — Kubernetes**
-* [ ] **Phase 11 — Monitoring & Logging**
-* [ ] **Phase 12 — GitOps**
-* [ ] **Phase 13 — DevSecOps**
+These endpoints are useful for monitoring application health and detecting problems such as an unavailable backend or database connection.
 
----
+## Initial Deployment on Ubuntu Server
 
-## 📂 Repository Structure
+Before starting the DevOps practices, I first deployed and ran the application directly on an Ubuntu Server.
+
+This involved installing PostgreSQL, preparing the database, installing the Node.js dependencies, and starting the backend application.
+
+### 1. Install PostgreSQL
+
+```bash
+sudo apt update
+sudo apt install -y postgresql postgresql-contrib
+```
+
+### 2. Install Node.js and npm
+
+Install Node.js and npm, which are required to run the backend application.
+
+```bash
+sudo apt install -y nodejs npm
+```
+
+Verify the installation:
+
+```bash
+node --version
+npm --version
+```
+
+### 3. Configure PostgreSQL
+
+Set a password for the PostgreSQL user and create the application database:
+
+```bash
+sudo -u postgres psql
+```
+
+Inside the PostgreSQL shell:
+
+```sql
+ALTER USER postgres WITH PASSWORD 'your_secure_password';
+CREATE DATABASE devopsapp;
+\q
+```
+
+### 4. Initialize the Database Schema
+
+```bash
+sudo -u postgres psql -d devopsapp -f backend/db/init.sql
+```
+
+### 5. Install Dependencies and Start the Backend
+
+```bash
+cd backend
+
+cp .env.example .env
+
+npm install
+
+npm run dev
+```
+
+Make sure the PostgreSQL credentials in `.env` match the credentials configured above.
+
+### 5. Access the Application
+
+Open the browser and visit:
 
 ```text
-devops-taskflow/
-├── backend/                  # Node.js + Express application
-├── frontend/                 # Frontend application
-│
-├── scripts/                  # Bash automation scripts
-├── deploy/                   # Deployment and server configuration
-│
-├── docs/                     # Project documentation
-│   
-│   
-│
-├── docker-compose.yml        # Docker / multi-container setup
-├── .dockerignore
-├── Jenkinsfile               # CI/CD pipeline
-├── infra/                    # Terraform infrastructure
-├── ansible/                  # Ansible configuration
-├── k8s/                      # Kubernetes manifests
-│
-├── SECURITY.md               # Security documentation
-├── .gitignore
-└── README.md
+http://localhost:3000
 ```
 
-> Some directories and files will be introduced gradually as their corresponding roadmap phases are completed.
+At this stage, the application was running directly on Ubuntu Server, with PostgreSQL installed on the same server.
 
----
+## DevOps Learning Roadmap
 
-## 🖥️ Current Environment
+After getting the application running successfully, I started using it to practice DevOps concepts step by step.
 
-The application is currently deployed on an **Ubuntu Server VM** and managed using Linux system tools.
+The project will evolve as I progress through the following learning roadmap:
 
-```text
-Fedora Host
-     │
-     │ HTTP:3000
-     ↓
-Ubuntu Server VM
-     │
-     ├── systemd
-     │      ↓
-     │   Node.js
-     │      ↓
-     │   PostgreSQL
-     │
-     └── Application
-```
-
----
-
-## 📚 Documentation
-
-Implementation details are kept separately from this README so that the repository overview remains concise.
-
-### Completed Phases
-
-* [Phase 0 — Manual Application Deployment](docs/phase-0-manual-deployment.md)
-* [Phase 1 — Linux Fundamentals & systemd](docs/phase-1-linux-systemd.md)
-* [Phase 2 — Bash Scripting](docs/phase-2-bash-scripting.md)
-
-
-Each phase documents:
-
-* What was implemented
-* Commands used
-* Why each major step was necessary
-* Problems encountered
-* How they were solved
-* Verification and results
-* What was learned
-
----
-
-## 🚀 Current Status
+| Stage | Topics |
+|---|---|
+| 1. Linux | Linux administration, users, permissions, processes, services, and file systems |
+| 2. Bash Scripting | Shell scripting and task automation |
+| 3. Git & GitHub | Version control, branching, collaboration, and repository management |
+| 4. Networking | IP addressing, DNS, HTTP/HTTPS, ports, and network troubleshooting |
+| 5. Docker | Containerization, Dockerfiles, images, volumes, and networks |
+| 6. AWS Cloud | Cloud infrastructure and AWS services |
+| 7. Jenkins | CI/CD pipelines and automation |
+| 8. Terraform | Infrastructure as Code (IaC) |
+| 9. Ansible | Configuration management and automation |
+| 10. Kubernetes | Container orchestration and application deployment |
+| 11. Monitoring & Logging | Application and infrastructure monitoring, metrics, and logs |
+| 12. GitOps | Managing deployments through Git-based workflows |
+| 13. DevSecOps | Integrating security into development and deployment workflows |
 
 
 
-The application has moved from being manually started to being managed by `systemd` and runs under a dedicated non-root `nodeapp` user.
-
-
----
-
-## 🔮 Final Goal
-
-By the end of the roadmap, DevOps TaskFlow is intended to evolve from:
-
-```text
-Simple Application
-       ↓
-Linux Server
-       ↓
-Automated Deployment
-       ↓
-Dockerized Application
-       ↓
-AWS Infrastructure
-       ↓
-CI/CD Pipeline
-       ↓
-Infrastructure as Code
-       ↓
-Kubernetes
-       ↓
-Monitoring + Logging
-       ↓
-GitOps + DevSecOps
-```
-
-The goal is not just to deploy the application, but to understand and document the **complete lifecycle of running an application in a production-style DevOps environment**.
-
+The repository will be updated as I implement new concepts and improve the application throughout my learning journey.
