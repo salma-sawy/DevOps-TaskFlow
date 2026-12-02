@@ -1,0 +1,13 @@
+**/node_modules
+**/.env
+**/*.log
+.git
+.github
+frontend
+nginx
+infra
+ansible
+k8s
+scripts
+*.md
+docker-compose.yml
